@@ -21,6 +21,16 @@ DEPARTMENT = {
     'General': 'Revenue Dept - Taluk Office'
 }
 
+# Tamil + Tanglish keywords
+TAMIL_WORDS = {
+    'Water': ['தண்ணீர்', 'குடிநீர்', 'thanneer', 'thanni', 'kudineer', 'water illa'],
+    'Road': ['சாலை', 'ரோடு', 'salai', 'road mosam', 'sala'],
+    'Electricity': ['மின்சாரம்', 'கரண்ட்', 'minsaaram', 'current illa', 'karant'],
+    'Sanitation': ['குப்பை', 'kuppa', 'kuppai', 'sagkadai', 'sakkadai'],
+    'Health': ['காய்ச்சல்', 'hospital', 'maruthuvam', 'kaichal', 'fever'],
+    'Education': ['பள்ளி', 'palli', 'school', 'teacher'],
+}
+
 HTML = """
 <!DOCTYPE html>
 <html>
@@ -33,6 +43,7 @@ button { background: #1877f2; color: white; padding: 12px 25px; border: none; bo
 .voice { background: #25D366; margin-left: 10px; }
 .result { background: #e7f3ff; padding: 15px; border-radius: 8px; margin-top: 20px; }
 .fakebox { background: #ffe7e7; padding: 15px; border-radius: 8px; margin-top: 20px; }
+.dupbox { background: #fff3cd; padding: 15px; border-radius: 8px; margin-top: 20px; border: 2px solid orange; }
 a { color: #1877f2; text-decoration: none; font-weight: bold; }
 </style>
 </head>
@@ -41,12 +52,21 @@ a { color: #1877f2; text-decoration: none; font-weight: bold; }
 <p style="text-align:right;"><a href="/dashboard">📊 Smart Dashboard</a> | <a href="/track">📱 Track Status</a></p>
 <h2>📝 Petition AI - Auto Classification</h2>
 <form method="POST">
-<textarea id="petitionBox" name="petition" placeholder="Unga petition-a inga type pannunga... Ex: No drinking water for 5 days" required>{{ text }}</textarea>
+<textarea id="petitionBox" name="petition" placeholder="Unga petition-a inga type pannunga... Tamil-layum podalam! Ex: No drinking water / தண்ணீர் இல்லை" required>{{ text }}</textarea>
 <button type="submit">Check Petition</button>
 <button type="button" class="voice" onclick="startVoice()">🎤 Pesu</button>
 </form>
 <p id="voiceStatus" style="color:green;"></p>
-{% if result %}
+{% if duplicate %}
+<div class="dupbox">
+<h3>⚠️ Duplicate Petition!</h3>
+<p>Idhu already iruku da!</p>
+<p><b>Old ID:</b> {{ duplicate.id }}</p>
+<p><b>Old Petition:</b> {{ duplicate.text }}</p>
+<p>Pudhusaa podadha, andha ID-a vachu track pannu!</p>
+<a href="/track">📱 Track Pannu -></a>
+</div>
+{% elif result %}
 {% if result[5] %}
 <div class="fakebox">
 <h3>⚠️ Fake / Invalid Petition</h3>
@@ -56,7 +76,7 @@ a { color: #1877f2; text-decoration: none; font-weight: bold; }
 {% else %}
 <div class="result">
 <h3>Result:</h3>
-<p><b>Petition ID:</b> {{ pet_id }} <br><small>Idha note pannikonga! Status paaka thevai.</small></p>
+<p><b>Petition ID:</b> {{ pet_id }}</p>
 <p><b>Category:</b> {{ result[0] }}</p>
 <p><b>Priority:</b> {{ result[1] }}</p>
 <p><b>Department:</b> {{ result[2] }}</p>
@@ -64,7 +84,6 @@ a { color: #1877f2; text-decoration: none; font-weight: bold; }
 <p><b>Sentiment:</b> {{ result[4] }}</p>
 <p><b>Status:</b> Pending ⏳</p>
 <p>✅ Valid Petition</p>
-<a href="/track">📱 Status Track Pannu -></a>
 </div>
 {% endif %}
 {% endif %}
@@ -72,15 +91,14 @@ a { color: #1877f2; text-decoration: none; font-weight: bold; }
 <script>
 function startVoice(){
   let Speech = window.SpeechRecognition || window.webkitSpeechRecognition;
-  if(!Speech){ alert("Indha browser-la voice work aagadhu, Chrome use pannunga"); return; }
+  if(!Speech){ alert("Chrome use pannunga"); return; }
   let rec = new Speech();
-  rec.lang = 'en-IN';
-  document.getElementById('voiceStatus').innerText = "🎤 Kekuren... pesunga...";
+  rec.lang = 'ta-IN';
+  document.getElementById('voiceStatus').innerText = "🎤 Kekuren... Tamil-layum pesalam...";
   rec.onresult = function(e){
     document.getElementById('petitionBox').value = e.results[0][0].transcript;
-    document.getElementById('voiceStatus').innerText = "✅ Voice eduthachu! Check Petition adhunga.";
+    document.getElementById('voiceStatus').innerText = "✅ Voice eduthachu!";
   };
-  rec.onerror = function(){ document.getElementById('voiceStatus').innerText = "Mic allow pannunga da!"; };
   rec.start();
 }
 </script>
@@ -161,7 +179,7 @@ a { color: #1877f2; text-decoration: none; font-weight: bold; }
 <p><b>Status:</b> {{ found.status }}</p>
 </div>
 {% elif search_id %}
-<p style="color:red;">❌ {{ search_id }} - Idha kandu pidika mudiyala. ID sariya pottiya paaru.</p>
+<p style="color:red;">❌ {{ search_id }} - Idha kandu pidika mudiyala.</p>
 {% endif %}
 </div>
 </body>
@@ -170,25 +188,38 @@ a { color: #1877f2; text-decoration: none; font-weight: bold; }
 
 def predict(text):
     t = text.strip().lower()
-    if len(t) < 10:
+    # Tamil text-ku length check konjam relax pannrom
+    is_tamil = any('\\u0b80' <= c <= '\\u0bff' for c in text)
+    if not is_tamil and len(t) < 10:
         return "General", "Low", DEPARTMENT['General'], "LOW 🟢", "Neutral 😐", True, "Too short - Please explain clearly"
-    vowels = sum(1 for c in t if c in 'aeiou')
-    if vowels < 2:
-        return "General", "Low", DEPARTMENT['General'], "LOW 🟢", "Neutral 😐", True, "Gibberish / Invalid text"
-    if re.search(r'(.)\1{4,}', t):
+    if not is_tamil:
+        vowels = sum(1 for c in t if c in 'aeiou')
+        if vowels < 2:
+            return "General", "Low", DEPARTMENT['General'], "LOW 🟢", "Neutral 😐", True, "Gibberish / Invalid text"
+    if re.search(r'(.)\\1{4,}', t):
         return "General", "Low", DEPARTMENT['General'], "LOW 🟢", "Neutral 😐", True, "Spam / Repeated characters"
     if t in ['asdf', 'test', 'hello', 'xyz', '12345', 'hi', 'hello hi']:
         return "General", "Low", DEPARTMENT['General'], "LOW 🟢", "Neutral 😐", True, "Test / Fake petition"
     text_low = text.lower()
     category = "General"
-    for cat, words in keywords.items():
+    # 1. Tamil words check
+    for cat, words in TAMIL_WORDS.items():
         for w in words:
             if w in text_low:
                 category = cat
                 break
         if category != "General":
             break
-    if any(w in text_low for w in ['no', 'not', '5 days', 'accident', 'urgent', 'attacking', 'overflowing', 'damaged']):
+    # 2. English keywords check
+    if category == "General":
+        for cat, words in keywords.items():
+            for w in words:
+                if w in text_low:
+                    category = cat
+                    break
+            if category != "General":
+                break
+    if any(w in text_low for w in ['no', 'not', '5 days', 'accident', 'urgent', 'attacking', 'overflowing', 'damaged', 'illa', 'illai', 'இல்லை']):
         priority = "High"
     elif any(w in text_low for w in ['leakage', 'blocked', 'not collected', 'pending']):
         priority = "Medium"
@@ -198,7 +229,7 @@ def predict(text):
     day_num = int(days[0]) if days else 0
     if any(w in text_low for w in ['emergency', 'urgent', 'accident', 'danger', 'dying', 'critical']) or day_num >= 7:
         urgency = "CRITICAL 🔴"
-    elif day_num >= 3 or 'no ' in text_low:
+    elif day_num >= 3 or 'no ' in text_low or 'illa' in text_low or 'இல்லை' in text:
         urgency = "HIGH 🟠"
     elif day_num >= 1:
         urgency = "MEDIUM 🟡"
@@ -220,15 +251,23 @@ def home():
     result = None
     text = ""
     pet_id = ""
+    duplicate = None
     if request.method == 'POST':
         text = request.form['petition']
-        result = predict(text)
-        if not result[5]:
-            pet_id = "PET-" + str(random.randint(1000, 9999))
-            PETITIONS.append({'id': pet_id, 'text': text, 'category': result[0], 'priority': result[1], 'fake': result[5], 'status': 'Pending ⏳'})
-        else:
-            PETITIONS.append({'id': 'FAKE', 'text': text, 'category': result[0], 'priority': result[1], 'fake': result[5], 'status': 'Rejected ❌'})
-    return render_template_string(HTML, result=result, text=text, pet_id=pet_id)
+        # Duplicate check - same text already iruka?
+        clean = text.strip().lower()
+        for p in PETITIONS:
+            if p['text'].strip().lower() == clean:
+                duplicate = p
+                break
+        if not duplicate:
+            result = predict(text)
+            if not result[5]:
+                pet_id = "PET-" + str(random.randint(1000, 9999))
+                PETITIONS.append({'id': pet_id, 'text': text, 'category': result[0], 'priority': result[1], 'fake': result[5], 'status': 'Pending ⏳'})
+            else:
+                PETITIONS.append({'id': 'FAKE', 'text': text, 'category': result[0], 'priority': result[1], 'fake': result[5], 'status': 'Rejected ❌'})
+    return render_template_string(HTML, result=result, text=text, pet_id=pet_id, duplicate=duplicate)
 
 @app.route('/dashboard')
 def dashboard():
