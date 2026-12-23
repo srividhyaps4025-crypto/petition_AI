@@ -1,0 +1,21 @@
+text,category,priority
+No drinking water for 5 days in our street,Water,High
+Drinking water is coming dirty and smelly,Water,High
+Water pipe leakage near my house,Water,Medium
+No water supply in morning,Water,High
+Road is fully damaged near school,Road,High
+Big potholes on main road causing accidents,Road,High
+Road light not working in our street,Electricity,Low
+Power cut for 10 hours daily,Electricity,High
+Street light not working for one week,Electricity,Medium
+Drainage water overflowing on road,Drainage,High
+Drainage blocked and bad smell,Drainage,Medium
+Garbage not collected for 4 days,Sanitation,Medium
+Hospital needs more doctors urgently,Health,High
+No ambulance in our village,Health,High
+Ration shop not opening regularly,Ration,Medium
+Land document issue pending for 6 months,Land,Medium
+School building roof is leaking,School,High
+Bus not stopping in our village,Transport,Low
+Street dogs attacking children,Public Safety,High
+No dustbin in our area,Sanitation,Low
