@@ -1,5 +1,6 @@
 import os
 import re
+import random
 from flask import Flask, request, render_template_string
 import pickle
 
@@ -8,7 +9,6 @@ app = Flask(__name__)
 with open('model.pkl', 'rb') as f:
     keywords = pickle.load(f)
 
-# Dashboard-ku - petitions-a inga save pannuvom
 PETITIONS = []
 
 DEPARTMENT = {
@@ -30,6 +30,7 @@ body { font-family: Arial; max-width: 600px; margin: 50px auto; padding: 20px; b
 .box { background: white; padding: 30px; border-radius: 10px; box-shadow: 0 2px 10px #ccc; }
 textarea { width: 100%; height: 100px; padding: 10px; margin: 10px 0; }
 button { background: #1877f2; color: white; padding: 12px 25px; border: none; border-radius: 5px; cursor: pointer; font-size: 16px; }
+.voice { background: #25D366; margin-left: 10px; }
 .result { background: #e7f3ff; padding: 15px; border-radius: 8px; margin-top: 20px; }
 .fakebox { background: #ffe7e7; padding: 15px; border-radius: 8px; margin-top: 20px; }
 a { color: #1877f2; text-decoration: none; font-weight: bold; }
@@ -37,12 +38,14 @@ a { color: #1877f2; text-decoration: none; font-weight: bold; }
 </head>
 <body>
 <div class="box">
-<p style="text-align:right;"><a href="/dashboard">📊 Smart Dashboard</a></p>
+<p style="text-align:right;"><a href="/dashboard">📊 Smart Dashboard</a> | <a href="/track">📱 Track Status</a></p>
 <h2>📝 Petition AI - Auto Classification</h2>
 <form method="POST">
-<textarea name="petition" placeholder="Unga petition-a inga type pannunga... Ex: No drinking water for 5 days" required>{{ text }}</textarea>
+<textarea id="petitionBox" name="petition" placeholder="Unga petition-a inga type pannunga... Ex: No drinking water for 5 days" required>{{ text }}</textarea>
 <button type="submit">Check Petition</button>
+<button type="button" class="voice" onclick="startVoice()">🎤 Pesu</button>
 </form>
+<p id="voiceStatus" style="color:green;"></p>
 {% if result %}
 {% if result[5] %}
 <div class="fakebox">
@@ -53,16 +56,34 @@ a { color: #1877f2; text-decoration: none; font-weight: bold; }
 {% else %}
 <div class="result">
 <h3>Result:</h3>
+<p><b>Petition ID:</b> {{ pet_id }} <br><small>Idha note pannikonga! Status paaka thevai.</small></p>
 <p><b>Category:</b> {{ result[0] }}</p>
 <p><b>Priority:</b> {{ result[1] }}</p>
 <p><b>Department:</b> {{ result[2] }}</p>
 <p><b>Urgency:</b> {{ result[3] }}</p>
 <p><b>Sentiment:</b> {{ result[4] }}</p>
+<p><b>Status:</b> Pending ⏳</p>
 <p>✅ Valid Petition</p>
+<a href="/track">📱 Status Track Pannu -></a>
 </div>
 {% endif %}
 {% endif %}
 </div>
+<script>
+function startVoice(){
+  let Speech = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if(!Speech){ alert("Indha browser-la voice work aagadhu, Chrome use pannunga"); return; }
+  let rec = new Speech();
+  rec.lang = 'en-IN';
+  document.getElementById('voiceStatus').innerText = "🎤 Kekuren... pesunga...";
+  rec.onresult = function(e){
+    document.getElementById('petitionBox').value = e.results[0][0].transcript;
+    document.getElementById('voiceStatus').innerText = "✅ Voice eduthachu! Check Petition adhunga.";
+  };
+  rec.onerror = function(){ document.getElementById('voiceStatus').innerText = "Mic allow pannunga da!"; };
+  rec.start();
+}
+</script>
 </body>
 </html>
 """
@@ -86,7 +107,7 @@ a { color: #1877f2; text-decoration: none; font-weight: bold; }
 </head>
 <body>
 <div class="box">
-<p><a href="/">⬅ Back to Home</a></p>
+<p><a href="/">⬅ Back to Home</a> | <a href="/track">📱 Track Status</a></p>
 <h2>📊 Smart Dashboard</h2>
 <div>
 <div class="card"><h1>{{ total }}</h1><p>Total Petitions</p></div>
@@ -100,11 +121,48 @@ a { color: #1877f2; text-decoration: none; font-weight: bold; }
 {% endfor %}
 </table>
 <h3>Recent Petitions</h3>
-<table><tr><th>Petition</th><th>Category</th><th>Priority</th></tr>
+<table><tr><th>ID</th><th>Petition</th><th>Category</th><th>Priority</th><th>Status</th></tr>
 {% for p in recent %}
-<tr><td>{{ p.text[:50] }}</td><td>{{ p.category }}</td><td>{{ p.priority }}</td></tr>
+<tr><td>{{ p.id }}</td><td>{{ p.text[:50] }}</td><td>{{ p.category }}</td><td>{{ p.priority }}</td><td>{{ p.status }}</td></tr>
 {% endfor %}
 </table>
+</div>
+</body>
+</html>
+"""
+
+TRACK_HTML = """
+<!DOCTYPE html>
+<html>
+<head><title>Track Status</title>
+<style>
+body { font-family: Arial; max-width: 600px; margin: 50px auto; padding: 20px; background: #f0f2f5; }
+.box { background: white; padding: 30px; border-radius: 10px; box-shadow: 0 2px 10px #ccc; }
+input { width: 100%; padding: 12px; margin: 10px 0; }
+button { background: #1877f2; color: white; padding: 12px 25px; border: none; border-radius: 5px; cursor: pointer; font-size: 16px; }
+.result { background: #e7f3ff; padding: 15px; border-radius: 8px; margin-top: 20px; }
+a { color: #1877f2; text-decoration: none; font-weight: bold; }
+</style>
+</head>
+<body>
+<div class="box">
+<p><a href="/">⬅ Back to Home</a> | <a href="/dashboard">📊 Dashboard</a></p>
+<h2>📱 Track Your Petition</h2>
+<form method="POST">
+<input name="pet_id" placeholder="Ex: PET-1023" value="{{ search_id }}" required>
+<button type="submit">Check Status</button>
+</form>
+{% if found %}
+<div class="result">
+<p><b>ID:</b> {{ found.id }}</p>
+<p><b>Petition:</b> {{ found.text }}</p>
+<p><b>Category:</b> {{ found.category }}</p>
+<p><b>Priority:</b> {{ found.priority }}</p>
+<p><b>Status:</b> {{ found.status }}</p>
+</div>
+{% elif search_id %}
+<p style="color:red;">❌ {{ search_id }} - Idha kandu pidika mudiyala. ID sariya pottiya paaru.</p>
+{% endif %}
 </div>
 </body>
 </html>
@@ -121,7 +179,6 @@ def predict(text):
         return "General", "Low", DEPARTMENT['General'], "LOW 🟢", "Neutral 😐", True, "Spam / Repeated characters"
     if t in ['asdf', 'test', 'hello', 'xyz', '12345', 'hi', 'hello hi']:
         return "General", "Low", DEPARTMENT['General'], "LOW 🟢", "Neutral 😐", True, "Test / Fake petition"
-
     text_low = text.lower()
     category = "General"
     for cat, words in keywords.items():
@@ -131,15 +188,13 @@ def predict(text):
                 break
         if category != "General":
             break
-
     if any(w in text_low for w in ['no', 'not', '5 days', 'accident', 'urgent', 'attacking', 'overflowing', 'damaged']):
         priority = "High"
     elif any(w in text_low for w in ['leakage', 'blocked', 'not collected', 'pending']):
         priority = "Medium"
     else:
         priority = "Low"
-
-    days = re.findall(r'(\d+)\s*days?', text_low)
+    days = re.findall(r'(\\d+)\\s*days?', text_low)
     day_num = int(days[0]) if days else 0
     if any(w in text_low for w in ['emergency', 'urgent', 'accident', 'danger', 'dying', 'critical']) or day_num >= 7:
         urgency = "CRITICAL 🔴"
@@ -149,7 +204,6 @@ def predict(text):
         urgency = "MEDIUM 🟡"
     else:
         urgency = "LOW 🟢"
-
     if any(w in text_low for w in ['angry', 'worst', 'useless', 'frustrated', 'fed up', 'no action', 'ignored', 'suffering']):
         sentiment = "Angry 😡"
     elif any(w in text_low for w in ['thank', 'good', 'great', 'happy', 'solved']):
@@ -158,7 +212,6 @@ def predict(text):
         sentiment = "Worried / Sad 😟"
     else:
         sentiment = "Neutral 😐"
-
     department = DEPARTMENT.get(category, DEPARTMENT['General'])
     return category, priority, department, urgency, sentiment, False, ""
 
@@ -166,11 +219,16 @@ def predict(text):
 def home():
     result = None
     text = ""
+    pet_id = ""
     if request.method == 'POST':
         text = request.form['petition']
         result = predict(text)
-        PETITIONS.append({'text': text, 'category': result[0], 'priority': result[1], 'fake': result[5]})
-    return render_template_string(HTML, result=result, text=text)
+        if not result[5]:
+            pet_id = "PET-" + str(random.randint(1000, 9999))
+            PETITIONS.append({'id': pet_id, 'text': text, 'category': result[0], 'priority': result[1], 'fake': result[5], 'status': 'Pending ⏳'})
+        else:
+            PETITIONS.append({'id': 'FAKE', 'text': text, 'category': result[0], 'priority': result[1], 'fake': result[5], 'status': 'Rejected ❌'})
+    return render_template_string(HTML, result=result, text=text, pet_id=pet_id)
 
 @app.route('/dashboard')
 def dashboard():
@@ -182,6 +240,18 @@ def dashboard():
         cats[p['category']] = cats.get(p['category'], 0) + 1
     recent = list(reversed(PETITIONS[-10:]))
     return render_template_string(DASHBOARD_HTML, total=total, high=high, fake=fake, cats=cats, recent=recent)
+
+@app.route('/track', methods=['GET', 'POST'])
+def track():
+    found = None
+    search_id = ""
+    if request.method == 'POST':
+        search_id = request.form['pet_id'].strip().upper()
+        for p in PETITIONS:
+            if p['id'] == search_id:
+                found = p
+                break
+    return render_template_string(TRACK_HTML, found=found, search_id=search_id)
 
 if __name__ == '__main__':
     port = int(os.environ.get('PORT', 5000))
