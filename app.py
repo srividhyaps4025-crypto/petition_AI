@@ -21,13 +21,12 @@ DEPARTMENT = {
     'General': 'Revenue Dept - Taluk Office'
 }
 
-# Tamil + Tanglish keywords
 TAMIL_WORDS = {
-    'Water': ['தண்ணீர்', 'குடிநீர்', 'thanneer', 'thanni', 'kudineer', 'water illa'],
-    'Road': ['சாலை', 'ரோடு', 'salai', 'road mosam', 'sala'],
+    'Water': ['தண்ணீர்', 'குடிநீர்', 'thanneer', 'thanni', 'kudineer'],
+    'Road': ['சாலை', 'ரோடு', 'salai', 'road mosam'],
     'Electricity': ['மின்சாரம்', 'கரண்ட்', 'minsaaram', 'current illa', 'karant'],
-    'Sanitation': ['குப்பை', 'kuppa', 'kuppai', 'sagkadai', 'sakkadai'],
-    'Health': ['காய்ச்சல்', 'hospital', 'maruthuvam', 'kaichal', 'fever'],
+    'Sanitation': ['குப்பை', 'kuppa', 'kuppai', 'sagkadai'],
+    'Health': ['காய்ச்சல்', 'hospital', 'maruthuvam', 'kaichal'],
     'Education': ['பள்ளி', 'palli', 'school', 'teacher'],
 }
 
@@ -188,21 +187,19 @@ a { color: #1877f2; text-decoration: none; font-weight: bold; }
 
 def predict(text):
     t = text.strip().lower()
-    # Tamil text-ku length check konjam relax pannrom
-    is_tamil = any('\\u0b80' <= c <= '\\u0bff' for c in text)
+    is_tamil = any('\u0b80' <= c <= '\u0bff' for c in text)
     if not is_tamil and len(t) < 10:
         return "General", "Low", DEPARTMENT['General'], "LOW 🟢", "Neutral 😐", True, "Too short - Please explain clearly"
     if not is_tamil:
         vowels = sum(1 for c in t if c in 'aeiou')
         if vowels < 2:
             return "General", "Low", DEPARTMENT['General'], "LOW 🟢", "Neutral 😐", True, "Gibberish / Invalid text"
-    if re.search(r'(.)\\1{4,}', t):
+    if re.search(r'(.)\1{4,}', t):
         return "General", "Low", DEPARTMENT['General'], "LOW 🟢", "Neutral 😐", True, "Spam / Repeated characters"
     if t in ['asdf', 'test', 'hello', 'xyz', '12345', 'hi', 'hello hi']:
         return "General", "Low", DEPARTMENT['General'], "LOW 🟢", "Neutral 😐", True, "Test / Fake petition"
     text_low = text.lower()
     category = "General"
-    # 1. Tamil words check
     for cat, words in TAMIL_WORDS.items():
         for w in words:
             if w in text_low:
@@ -210,7 +207,6 @@ def predict(text):
                 break
         if category != "General":
             break
-    # 2. English keywords check
     if category == "General":
         for cat, words in keywords.items():
             for w in words:
@@ -225,7 +221,7 @@ def predict(text):
         priority = "Medium"
     else:
         priority = "Low"
-    days = re.findall(r'(\\d+)\\s*days?', text_low)
+    days = re.findall(r'(\d+)\s*days?', text_low)
     day_num = int(days[0]) if days else 0
     if any(w in text_low for w in ['emergency', 'urgent', 'accident', 'danger', 'dying', 'critical']) or day_num >= 7:
         urgency = "CRITICAL 🔴"
@@ -254,7 +250,6 @@ def home():
     duplicate = None
     if request.method == 'POST':
         text = request.form['petition']
-        # Duplicate check - same text already iruka?
         clean = text.strip().lower()
         for p in PETITIONS:
             if p['text'].strip().lower() == clean:
