@@ -10,10 +10,19 @@ from PIL import Image
 
 if os.name == 'nt':
     pytesseract.pytesseract.tesseract_cmd = r'C:\Program Files\Tesseract-OCR\tesseract.exe'
-def read_photo_text(photo_path):
-    img = Image.open(photo_path)
-    text = pytesseract.image_to_string(img, lang='tam+eng')
-    return text
+def read_photo_text(photo_file):
+    try:
+        photo_file.seek(0)
+        img_bytes = photo_file.read()
+        photo_file.seek(0)
+        fname = getattr(photo_file, 'filename', 'photo.jpg')
+        r = requests.post('https://api.ocr.space/parse/image', files={'file': (fname, img_bytes)}, data={'apikey': 'helloworld', 'language': 'tam', 'OCREngine': '2'}, timeout=60)
+        data = r.json()
+        if data.get('ParsedResults'):
+            return data['ParsedResults'][0].get('ParsedText', '')
+        return ''
+    except Exception as e:
+        return ''
 
 
 FAST2SMS_KEY = os.environ.get("FAST2SMS_KEY", "UNGA_KEY_INGA_PODU")
