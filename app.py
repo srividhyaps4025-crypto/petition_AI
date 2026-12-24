@@ -1,5 +1,5 @@
 import os
-import re
+import requests
 import random
 from flask import Flask, request, render_template_string
 import pickle
