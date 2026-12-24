@@ -307,7 +307,7 @@ def home():
                 sms_msg = "Phone number kudutha SMS varum!"
         else:
             PETITIONS.append({'id': 'FAKE', 'text': text, 'category': result[0], 'priority': result[1], 'fake': result[5]})
-        return render_template_string(HTML, result=result, text=text, pet_id=pet_id, duplicate=duplicate, phone=phone, sms_msg=sms_msg)
+    return render_template_string(HTML, result=result, text=text, pet_id=pet_id, duplicate=duplicate, phone=phone, sms_msg=sms_msg)
 @app.route('/dashboard')
 def dashboard():
     total = len(PETITIONS)
