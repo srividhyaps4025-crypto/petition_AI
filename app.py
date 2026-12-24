@@ -3,6 +3,9 @@ import re
 import random
 from flask import Flask, request, render_template_string
 import pickle
+import requests
+
+FAST2SMS_KEY = os.environ.get("FAST2SMS_KEY", "UNGA_KEY_INGA_PODU")
 
 app = Flask(__name__)
 
@@ -199,7 +202,23 @@ a { color: #1877f2; text-decoration: none; font-weight: bold; }
 </body>
 </html>
 """
-
+def send_sms(number, message):
+    try:
+        url = "https://www.fast2sms.com/dev/bulkV2"
+        params = {
+            "authorization": FAST2SMS_KEY,
+            "sender_id": "FSTSMS",
+            "message": message,
+            "language": "english",
+            "route": "p",
+            "numbers": number
+        }
+        r = requests.get(url, params=params)
+        print(r.text)
+        return r.json()
+    except Exception as e:
+        print("SMS Error:", e)
+        return None
 def predict(text):
     t = text.strip().lower()
     is_tamil = any('\u0b80' <= c <= '\u0bff' for c in text)
@@ -279,9 +298,11 @@ def home():
                 pet_id = "PET-" + str(random.randint(1000, 9999))
                 PETITIONS.append({'id': pet_id, 'text': text, 'category': result[0], 'priority': result[1], 'fake': result[5], 'status': 'Pending ⏳', 'phone': phone})
                 if phone:
-                    sms_msg = "SMS sent to +91 " + phone + " - Unga Petition " + pet_id + " received! Category: " + result[0] + ", Dept: " + result[2] + ". Track pannunga!"
-                else:
-                    sms_msg = "Phone number kudutha SMS varum!"
+    sms_text = "Unga Petition " + pet_id + " received! Category: " + result[0] + ", Dept: " + result[2] + ". Track pannunga!"
+    send_sms(phone, sms_text)
+    sms_msg = sms_text
+else:
+    sms_msg = "Phone number kudutha SMS varum!"
             else:
                 PETITIONS.append({'id': 'FAKE', 'text': text, 'category': result[0], 'priority': result[1], 'fake': result[5], 'status': 'Rejected ❌', 'phone': phone})
     return render_template_string(HTML, result=result, text=text, pet_id=pet_id, duplicate=duplicate, phone=phone, sms_msg=sms_msg)
