@@ -212,7 +212,7 @@ def send_sms(number, message):
             "sender_id": "FSTSMS",
             "message": message,
             "language": "english",
-            "route": "p",
+            "route": "q",
             "numbers": number
         }
         r = requests.get(url, params=params)
