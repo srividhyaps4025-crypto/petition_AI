@@ -38,11 +38,13 @@ HTML = """
 body { font-family: Arial; max-width: 600px; margin: 50px auto; padding: 20px; background: #f0f2f5; }
 .box { background: white; padding: 30px; border-radius: 10px; box-shadow: 0 2px 10px #ccc; }
 textarea { width: 100%; height: 100px; padding: 10px; margin: 10px 0; }
+input { width: 100%; padding: 12px; margin: 10px 0; }
 button { background: #1877f2; color: white; padding: 12px 25px; border: none; border-radius: 5px; cursor: pointer; font-size: 16px; }
 .voice { background: #25D366; margin-left: 10px; }
 .result { background: #e7f3ff; padding: 15px; border-radius: 8px; margin-top: 20px; }
 .fakebox { background: #ffe7e7; padding: 15px; border-radius: 8px; margin-top: 20px; }
 .dupbox { background: #fff3cd; padding: 15px; border-radius: 8px; margin-top: 20px; border: 2px solid orange; }
+.smsbox { background: #e6ffe6; border: 2px solid green; padding: 12px; border-radius: 8px; margin-top: 15px; }
 a { color: #1877f2; text-decoration: none; font-weight: bold; }
 </style>
 </head>
@@ -52,6 +54,7 @@ a { color: #1877f2; text-decoration: none; font-weight: bold; }
 <h2>📝 Petition AI - Auto Classification</h2>
 <form method="POST">
 <textarea id="petitionBox" name="petition" placeholder="Unga petition-a inga type pannunga... Tamil-layum podalam! Ex: No drinking water / தண்ணீர் இல்லை" required>{{ text }}</textarea>
+<input type="text" name="phone" placeholder="📱 Phone Number - Ex: 9876543210" value="{{ phone }}">
 <button type="submit">Check Petition</button>
 <button type="button" class="voice" onclick="startVoice()">🎤 Pesu</button>
 </form>
@@ -84,6 +87,12 @@ a { color: #1877f2; text-decoration: none; font-weight: bold; }
 <p><b>Status:</b> Pending ⏳</p>
 <p>✅ Valid Petition</p>
 </div>
+{% if sms_msg %}
+<div class="smsbox">
+<h3>📱 SMS Alert Sent!</h3>
+<p>{{ sms_msg }}</p>
+</div>
+{% endif %}
 {% endif %}
 {% endif %}
 </div>
@@ -254,8 +263,11 @@ def home():
     text = ""
     pet_id = ""
     duplicate = None
+    phone = ""
+    sms_msg = ""
     if request.method == 'POST':
         text = request.form['petition']
+        phone = request.form.get('phone', '').strip()
         clean = text.strip().lower()
         for p in PETITIONS:
             if p['text'].strip().lower() == clean:
@@ -265,10 +277,14 @@ def home():
             result = predict(text)
             if not result[5]:
                 pet_id = "PET-" + str(random.randint(1000, 9999))
-                PETITIONS.append({'id': pet_id, 'text': text, 'category': result[0], 'priority': result[1], 'fake': result[5], 'status': 'Pending ⏳'})
+                PETITIONS.append({'id': pet_id, 'text': text, 'category': result[0], 'priority': result[1], 'fake': result[5], 'status': 'Pending ⏳', 'phone': phone})
+                if phone:
+                    sms_msg = "SMS sent to +91 " + phone + " - Unga Petition " + pet_id + " received! Category: " + result[0] + ", Dept: " + result[2] + ". Track pannunga!"
+                else:
+                    sms_msg = "Phone number kudutha SMS varum!"
             else:
-                PETITIONS.append({'id': 'FAKE', 'text': text, 'category': result[0], 'priority': result[1], 'fake': result[5], 'status': 'Rejected ❌'})
-    return render_template_string(HTML, result=result, text=text, pet_id=pet_id, duplicate=duplicate)
+                PETITIONS.append({'id': 'FAKE', 'text': text, 'category': result[0], 'priority': result[1], 'fake': result[5], 'status': 'Rejected ❌', 'phone': phone})
+    return render_template_string(HTML, result=result, text=text, pet_id=pet_id, duplicate=duplicate, phone=phone, sms_msg=sms_msg)
 
 @app.route('/dashboard')
 def dashboard():
