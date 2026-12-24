@@ -116,6 +116,7 @@ body { font-family: Arial; max-width: 700px; margin: 30px auto; padding: 20px; b
 .card h1 { margin: 0; color: #1877f2; }
 .red { background: #ffe7e7; } .red h1 { color: red; }
 .green { background: #e6ffe6; } .green h1 { color: green; }
+.futurebox { background: #fff3cd; border: 2px solid orange; padding: 15px; border-radius: 8px; margin-top: 15px; }
 table { width: 100%; border-collapse: collapse; margin-top: 20px; }
 td, th { border: 1px solid #ddd; padding: 10px; text-align: left; }
 th { background: #1877f2; color: white; }
@@ -130,6 +131,11 @@ a { color: #1877f2; text-decoration: none; font-weight: bold; }
 <div class="card"><h1>{{ total }}</h1><p>Total Petitions</p></div>
 <div class="card red"><h1>{{ high }}</h1><p>High Priority</p></div>
 <div class="card green"><h1>{{ fake }}</h1><p>Fake Petitions</p></div>
+</div>
+<div class="futurebox">
+<h3>🔮 Future Prediction</h3>
+<p><b>{{ future }}</b></p>
+<p>{{ future_detail }}</p>
 </div>
 <h3>Category-wise Count</h3>
 <table><tr><th>Category</th><th>Count</th></tr>
@@ -273,7 +279,15 @@ def dashboard():
     for p in PETITIONS:
         cats[p['category']] = cats.get(p['category'], 0) + 1
     recent = list(reversed(PETITIONS[-10:]))
-    return render_template_string(DASHBOARD_HTML, total=total, high=high, fake=fake, cats=cats, recent=recent)
+    if cats:
+        top = max(cats, key=cats.get)
+        future_count = cats[top] + 2
+        future = "Adutha maasam " + top + " petition adhigama varum!"
+        future_detail = "Ippo " + top + " - " + str(cats[top]) + " iruku. Adutha maasam " + str(future_count) + " varalam. " + DEPARTMENT.get(top, "") + " ready-a irukanum!"
+    else:
+        future = "Innum petition illa"
+        future_detail = "Petition podunga, aprom prediction varum!"
+    return render_template_string(DASHBOARD_HTML, total=total, high=high, fake=fake, cats=cats, recent=recent, future=future, future_detail=future_detail)
 
 @app.route('/track', methods=['GET', 'POST'])
 def track():
