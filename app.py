@@ -5,6 +5,15 @@ import requests
 import random
 from flask import Flask, request, render_template_string
 import pickle
+import pytesseract
+from PIL import Image
+
+if os.name == 'nt':
+    pytesseract.pytesseract.tesseract_cmd = r'C:\Program Files\Tesseract-OCR\tesseract.exe'
+def read_photo_text(photo_path):
+    img = Image.open(photo_path)
+    text = pytesseract.image_to_string(img, lang='tam+eng')
+    return text
 
 
 FAST2SMS_KEY = os.environ.get("FAST2SMS_KEY", "UNGA_KEY_INGA_PODU")
