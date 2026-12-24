@@ -66,9 +66,10 @@ a { color: #1877f2; text-decoration: none; font-weight: bold; }
 <div class="box">
 <p style="text-align:right;"><a href="/dashboard">📊 Smart Dashboard</a> | <a href="/track">📱 Track Status</a></p>
 <h2>📝 Petition AI - Auto Classification</h2>
-<form method="POST">
+<form method="POST" enctype="multipart/form-data">
 <textarea id="petitionBox" name="petition" placeholder="Unga petition-a inga type pannunga... Tamil-layum podalam! Ex: No drinking water / தண்ணீர் இல்லை" required>{{ text }}</textarea>
 <input type="text" name="phone" placeholder="📱 Phone Number - Ex: 9876543210" value="{{ phone }}">
+<input type="file" name="photo" accept="image/*">
 <button type="submit">Check Petition</button>
 <button type="button" class="voice" onclick="startVoice()">🎤 Pesu</button>
 </form>
@@ -298,6 +299,9 @@ def home():
     if request.method == 'POST':
         text = request.form['petition']
         phone = request.form.get('phone', '').strip()
+        photo = request.files.get('photo')
+        if photo and photo.filename != '':
+                text = read_photo_text(photo)
         clean = text.strip().lower()
         for p in PETITIONS:
             if p['text'].strip().lower() == clean:
