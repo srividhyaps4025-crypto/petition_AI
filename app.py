@@ -67,11 +67,11 @@ a { color: #1877f2; text-decoration: none; font-weight: bold; }
 <p style="text-align:right;"><a href="/dashboard">📊 Smart Dashboard</a> | <a href="/track">📱 Track Status</a></p>
 <h2>📝 Petition AI - Auto Classification</h2>
 <form method="POST" enctype="multipart/form-data">
-<textarea id="petitionBox" name="petition" placeholder="Unga petition-a inga type pannunga... Tamil-layum podalam! Ex: No drinking water / தண்ணீர் இல்லை" required>{{ text }}</textarea>
+<textarea id="petitionBox" name="petition" placeholder="Unga petition-a inga type pannunga... Tamil-layum podalam! Ex: No drinking water / தண்ணீர் இல்லை" >{{ text }}</textarea>
 <input type="text" name="phone" placeholder="📱 Phone Number - Ex: 9876543210" value="{{ phone }}">
 <input type="file" name="photo" accept="image/*">
 <button type="submit">Check Petition</button>
-<button type="button" class="voice" onclick="startVoice()">🎤 Pesu</button>
+<button type="button" class="voice" onclick="startVoice()">🎤 voice</button>
 </form>
 <p id="voiceStatus" style="color:green;"></p>
 {% if duplicate %}
