@@ -1,9 +1,11 @@
 import os
+import re
+import json
 import requests
 import random
 from flask import Flask, request, render_template_string
 import pickle
-import requests
+
 
 FAST2SMS_KEY = os.environ.get("FAST2SMS_KEY", "UNGA_KEY_INGA_PODU")
 
@@ -298,15 +300,14 @@ def home():
                 pet_id = "PET-" + str(random.randint(1000, 9999))
                 PETITIONS.append({'id': pet_id, 'text': text, 'category': result[0], 'priority': result[1], 'fake': result[5], 'status': 'Pending ⏳', 'phone': phone})
                 if phone:
-    sms_text = "Unga Petition " + pet_id + " received! Category: " + result[0] + ", Dept: " + result[2] + ". Track pannunga!"
-    send_sms(phone, sms_text)
-    sms_msg = sms_text
-else:
-    sms_msg = "Phone number kudutha SMS varum!"
+                 sms_text = "Unga Petition " + pet_id + " received! Category: " + result[0] + ", Dept: " + result[2] + ". Track pannunga!"
+                send_sms(phone, sms_text)
+                sms_msg = sms_text
             else:
-                PETITIONS.append({'id': 'FAKE', 'text': text, 'category': result[0], 'priority': result[1], 'fake': result[5], 'status': 'Rejected ❌', 'phone': phone})
-    return render_template_string(HTML, result=result, text=text, pet_id=pet_id, duplicate=duplicate, phone=phone, sms_msg=sms_msg)
-
+                sms_msg = "Phone number kudutha SMS varum!"
+        else:
+            PETITIONS.append({'id': 'FAKE', 'text': text, 'category': result[0], 'priority': result[1], 'fake': result[5]})
+        return render_template_string(HTML, result=result, text=text, pet_id=pet_id, duplicate=duplicate, phone=phone, sms_msg=sms_msg)
 @app.route('/dashboard')
 def dashboard():
     total = len(PETITIONS)
