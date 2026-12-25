@@ -382,11 +382,12 @@ def dashboard():
         cat = p.get('category', 'Other')
         cats[cat] = cats.get(cat, 0) + 1
         recent = [
-        {
+                {
             "id": p.get("id", i + 1),
             "category": p.get("category", "Other"),
             "priority": p.get("priority", "Low"),
-            "status": p.get("status", "Pending")
+            "status": p.get("status", "Pending"),
+            "text": p.get("text", "")
         }
         for i, p in enumerate(list(reversed(PETITIONS[-5:])))
     ]
