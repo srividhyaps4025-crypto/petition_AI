@@ -351,7 +351,7 @@ def home():
                 sms_msg = "Phone number kudutha SMS varum!"
         else:
             pet_id = "FAKE"
-        sms_msg = "Fake petition detected!"
+        sms_msg = ""
         PETITIONS.append({'id': 'FAKE', 'text': text, 'category': 'General', 'priority': 'Medium', 'department': 'General Department', 'urgency': 'Medium', 'sentiment': 'Neutral', 'fake': True, 'status': 'Rejected', 'phone': phone})
     return render_template_string(HTML, result=result, text=text, pet_id=pet_id, duplicate=duplicate, phone=phone, sms_msg=sms_msg)
 @app.route('/login', methods=['GET','POST'])
