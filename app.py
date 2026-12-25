@@ -375,22 +375,22 @@ def login():
 @app.route('/dashboard')
 def dashboard():
     total = len(PETITIONS)
-    high = sum(1 for p in PETITIONS if p['priority'] == 'High')
-    fake = sum(1 for p in PETITIONS if p['fake'] == True)
+    high = sum(1 for p in PETITIONS if p.get('priority') == 'High')
+    fake = sum(1 for p in PETITIONS if p.get('fake') == True)
     cats = {}
     for p in PETITIONS:
-        cats[p['category']] = cats.get(p['category'], 0) + 1
+        cat = p.get('category', 'Other')
+        cats[cat] = cats.get(cat, 0) + 1
     recent = list(reversed(PETITIONS[-10:]))
     if cats:
         top = max(cats, key=cats.get)
         future_count = cats[top] + 2
         future = "Adutha maasam " + top + " petition adhigama varum!"
-        future_detail = "Ippo " + top + " - " + str(cats[top]) + " iruku. Adutha maasam " + str(future_count) + " varalam. " + DEPARTMENT.get(top, "") + " ready-a irukanum!"
+        future_detail = "Ippo " + top + " - " + str(cats[top]) + " iruku. Adutha maasam " + str(future_count) + " varalam"
     else:
         future = "Innum petition illa"
-        future_detail = "Petition podunga, aprom prediction varum!"
+        future_detail = "Petition podunga, anga dashboard-la varum"
     return render_template_string(DASHBOARD_HTML, total=total, high=high, fake=fake, cats=cats, recent=recent, future=future, future_detail=future_detail)
-
 @app.route('/track', methods=['GET', 'POST'])
 def track():
     found = None
