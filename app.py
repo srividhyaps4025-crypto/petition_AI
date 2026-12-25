@@ -28,6 +28,9 @@ def read_photo_text(photo_file):
 FAST2SMS_KEY = os.environ.get("FAST2SMS_KEY", "UNGA_KEY_INGA_PODU")
 
 app = Flask(__name__)
+app.secret_key = "officer123"
+OFFICER_USER = "admin"
+OFFICER_PASS = "1234"
 
 with open('model.pkl', 'rb') as f:
     keywords = pickle.load(f)
@@ -330,6 +333,24 @@ def home():
         else:
             PETITIONS.append({'id': 'FAKE', 'text': text, 'category': result[0], 'priority': result[1], 'fake': result[5]})
     return render_template_string(HTML, result=result, text=text, pet_id=pet_id, duplicate=duplicate, phone=phone, sms_msg=sms_msg)
+@app.route('/login', methods=['GET','POST'])
+def login():
+    if request.method == 'POST':
+        if request.form['username'] == OFFICER_USER and request.form['password'] == OFFICER_PASS:
+            return '<h2>Welcome Officer! ✅</h2><a href="/">Home ku po</a> | <a href="/dashboard">Dashboard</a>'
+        else:
+            return '<h2>Wrong Password ❌</h2><a href="/login">Try Again</a>'
+    return '''
+    <div style="font-family:Arial;max-width:400px;margin:100px auto;text-align:center;">
+    <h2>👮 Officer Login</h2>
+    <form method="POST">
+    <input name="username" placeholder="Username" style="width:100%;padding:12px;margin:10px 0;"><br>
+    <input type="password" name="password" placeholder="Password" style="width:100%;padding:12px;margin:10px 0;"><br>
+    <button style="padding:12px 30px;background:#1877f2;color:white;border:none;border-radius:5px;">Login</button>
+    </form>
+    <p>Username: admin <br> Password: 1234</p>
+    </div>
+    '''
 @app.route('/dashboard')
 def dashboard():
     total = len(PETITIONS)
