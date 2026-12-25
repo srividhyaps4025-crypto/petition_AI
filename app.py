@@ -322,7 +322,7 @@ def home():
         if not duplicate:
             result = predict(text)
             if not result[5]:
-                pet_id = "PET-" + str(random.randint(1000, 9999))
+                pet_id = "GRV-" + str(len(PETITIONS) + 1)
                 PETITIONS.append({'id': pet_id, 'text': text, 'category': result[0], 'priority': result[1], 'fake': result[5], 'status': 'Pending ⏳', 'phone': phone})
                 if phone:
                  sms_text = "Unga Petition " + pet_id + " received! Category: " + result[0] + ", Dept: " + result[2] + ". Track pannunga!"
