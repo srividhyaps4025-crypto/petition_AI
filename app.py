@@ -325,6 +325,7 @@ def home():
     duplicate = None
     phone = ""
     sms_msg = ""
+    sms_text = ""
     if request.method == 'POST':
         text = request.form['petition']
         phone = request.form.get('phone', '').strip()
@@ -351,7 +352,7 @@ def home():
         else:
             pet_id = "FAKE"
         sms_msg = "Fake petition detected!"
-        PETITIONS.append({'id': 'FAKE', 'text': text, 'category': result[0], 'priority': result[1], 'fake': result[5]})
+        PETITIONS.append({'id': 'FAKE', 'text': text, 'category': 'General', 'priority': 'Medium', 'fake': True})
     return render_template_string(HTML, result=result, text=text, pet_id=pet_id, duplicate=duplicate, phone=phone, sms_msg=sms_msg)
 @app.route('/login', methods=['GET','POST'])
 def login():
