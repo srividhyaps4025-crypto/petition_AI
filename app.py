@@ -2,6 +2,7 @@ import os
 import re
 import json
 import requests
+import csv
 import random
 from flask import Flask, request, render_template_string
 import pickle
@@ -243,6 +244,14 @@ def send_sms(number, message):
     except Exception as e:
         print("SMS Error:", e)
         return None
+def save_to_csv(petition_dict):
+    file_exists = os.path.exists('petition_data.csv')
+    with open('petition_data.csv', 'a', newline='', encoding='utf-8') as f:
+        writer = csv.DictWriter(f, fieldnames=['id', 'text', 'category', 'priority', 'status', 'phone'])
+        if not file_exists:
+            writer.writeheader()
+        writer.writerow(petition_dict)
+    
 def predict(text):
     t = text.strip().lower()
     is_tamil = any('\u0b80' <= c <= '\u0bff' for c in text)
@@ -324,6 +333,7 @@ def home():
             if not result[5]:
                 pet_id = "GRV-" + str(len(PETITIONS) + 1)
                 PETITIONS.append({'id': pet_id, 'text': text, 'category': result[0], 'priority': result[1], 'fake': result[5], 'status': 'Pending ⏳', 'phone': phone})
+                save_to_csv({'id': pet_id, 'text': text, 'category': result[0], 'priority': result[1], 'status': 'Pending ⏳', 'phone': phone})
                 if phone:
                  sms_text = "Unga Petition " + pet_id + " received! Category: " + result[0] + ", Dept: " + result[2] + ". Track pannunga!"
                 send_sms(phone, sms_text)
