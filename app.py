@@ -381,15 +381,15 @@ def dashboard():
     for p in PETITIONS:
         cat = p.get('category', 'Other')
         cats[cat] = cats.get(cat, 0) + 1
-    recent = [
-    {
-        "id": p.get("id", i + 1),
-        "category": p.get("category", "Other"),
-        "priority": p.get("priority", "Low"),
-        "status": p.get("status", "Pending")
-    }
-    for i, p in enumerate(sorted(PETITIONS, key=lambda x: x.get("timestamp", 0), reverse=True)[:5])
-]
+        recent = [
+        {
+            "id": p.get("id", i + 1),
+            "category": p.get("category", "Other"),
+            "priority": p.get("priority", "Low"),
+            "status": p.get("status", "Pending")
+        }
+        for i, p in enumerate(list(reversed(PETITIONS[-5:])))
+    ]
     if cats:
         top = max(cats, key=cats.get)
         future_count = cats[top] + 2
