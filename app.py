@@ -353,7 +353,7 @@ def home():
             pet_id = "FAKE"
         sms_msg = ""
         PETITIONS.append({'id': 'FAKE', 'text': text, 'category': 'General', 'priority': 'Medium', 'department': 'General Department', 'urgency': 'Medium', 'sentiment': 'Neutral', 'fake': True, 'status': 'Rejected', 'phone': phone})
-    return render_template_string(HTML, result=result, text=text, pet_id=pet_id, duplicate=duplicate, phone=phone, sms_msg=sms_msg)
+    return render_template_string(HTML, result=result, text=text, pet_id=pet_id, duplicate=duplicate, sms_msg=sms_msg, history=PETITIONS)
 @app.route('/login', methods=['GET','POST'])
 def login():
     if request.method == 'POST':
