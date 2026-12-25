@@ -35,8 +35,16 @@ OFFICER_PASS = "1234"
 
 with open('model.pkl', 'rb') as f:
     keywords = pickle.load(f)
+def load_from_csv():
+    if os.path.exists('petition_data.csv'):
+        with open('petition_data.csv', newline='', encoding='utf-8') as f:
+            reader = csv.DictReader(f)
+            for row in reader:
+                PETITIONS.append(row)
 
+load_from_csv()
 PETITIONS = []
+
 
 DEPARTMENT = {
     'Water': 'Water Supply Dept - TWAD Board',
