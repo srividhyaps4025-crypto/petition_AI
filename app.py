@@ -123,12 +123,11 @@ a { color: #1877f2; text-decoration: none; font-weight: bold; }
 <p><b>Status:</b> Pending ⏳</p>
 <p>✅ Valid Petition</p>
 </div>
-{% if sms_msg %}
+
 <div class="smsbox">
 <h3>📱 SMS Alert Sent!</h3>
 <p>{{ sms_msg }}</p>
 </div>
-{% endif %}
 {% endif %}
 {% endif %}
 </div>
