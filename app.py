@@ -406,7 +406,7 @@ def track():
     if request.method == 'POST':
         search_id = request.form['pet_id'].strip().upper()
         for p in PETITIONS:
-            if p['id'] == search_id:
+            if isinstance(p, dict) and p.get('id') == search_id:
                 found = p
                 break
     return render_template_string(TRACK_HTML, found=found, search_id=search_id)
