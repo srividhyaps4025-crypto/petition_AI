@@ -411,7 +411,7 @@ def dashboard():
     else:
         future = "Innum petition illa"
         future_detail = "Petition podunga, anga dashboard-la varum"
-        cats_json = json.dumps(cats)
+    cats_json = json.dumps(cats)
     return render_template_string(DASHBOARD_HTML, total=total, high=high, fake=fake, cats=cats, recent=recent, future=future, future_detail=future_detail, cats_json=cats_json)
 @app.route('/track', methods=['GET', 'POST'])
 def track():
