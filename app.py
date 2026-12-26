@@ -340,7 +340,7 @@ def home():
             result = predict(text)
             if not result[5]:
                 pet_id = "GRV-" + str(len(PETITIONS) + 1)
-                PETITIONS.append({'id': pet_id, 'text': text, 'category': result[0], 'priority': result[1], 'fake': result[5], 'status': 'Pending ⏳', 'phone': phone})
+                PETITIONS.append({'id': pet_id, 'text': text, 'category': result[0], 'priority': result[1], 'fake': result[5], 'status': 'Pending ⏳', 'phone': phone , 'department': result[2]})
                 save_to_csv({'id': pet_id, 'text': text, 'category': result[0], 'priority': result[1], 'status': 'Pending ⏳', 'phone': phone})
                 if phone:
                  sms_text = "Unga Petition " + pet_id + " received! Category: " + result[0] + ", Dept: " + result[2] + ". Track pannunga!"
