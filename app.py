@@ -181,6 +181,13 @@ a { color: #1877f2; text-decoration: none; font-weight: bold; }
 <p><b>{{ future }}</b></p>
 <p>{{ future_detail }}</p>
 </div>
+<h3>📈 Category Graph</h3>
+<canvas id="myChart"></canvas>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+var data = {{ cats_json | safe }};
+new Chart(document.getElementById('myChart'), {type: 'bar', data: {labels: Object.keys(data), datasets: [{label: 'Petitions', data: Object.values(data), backgroundColor: '#1877f2'}]}});
+</script>
 <h3>Category-wise Count</h3>
 <table><tr><th>Category</th><th>Count</th></tr>
 {% for k, v in cats.items() %}
@@ -404,7 +411,8 @@ def dashboard():
     else:
         future = "Innum petition illa"
         future_detail = "Petition podunga, anga dashboard-la varum"
-    return render_template_string(DASHBOARD_HTML, total=total, high=high, fake=fake, cats=cats, recent=recent, future=future, future_detail=future_detail)
+        cats_json = json.dumps(cats)
+    return render_template_string(DASHBOARD_HTML, total=total, high=high, fake=fake, cats=cats, recent=recent, future=future, future_detail=future_detail, cats_json=cats_json)
 @app.route('/track', methods=['GET', 'POST'])
 def track():
     found = None
