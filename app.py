@@ -126,7 +126,7 @@ a { color: #1877f2; text-decoration: none; font-weight: bold; }
 
 <div class="smsbox">
 <h3>📱 SMS Alert Sent!</h3>
-<p>{{ sms_msg }}</p>
+<p>Unga Petition {{ pet_id }} Valid-aanadhu. Related Dept: {{ result[2] }}</p>
 </div>
 {% endif %}
 {% endif %}
