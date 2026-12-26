@@ -271,7 +271,8 @@ def predict(text):
     if re.search(r'(.)\1{4,}', t):
         return "General", "Low", DEPARTMENT['General'], "LOW 🟢", "Neutral 😐", True, "Spam / Repeated characters"
     if t in ['asdf', 'test', 'hello', 'xyz', '12345', 'hi', 'hello hi']:
-            fake_words = ['iphone', 'free', 'money', 'cash', 'loan', 'lottery', 'prize', 'job', 'bike venum', 'phone venum', 'veedu venum']
+        return "General", "Low", DEPARTMENT['General'], "LOW 🟢", "Neutral 😐", True, "Test / Fake petition"
+    fake_words = ['iphone', 'free', 'money', 'cash', 'loan', 'lottery', 'prize', 'job', 'bike venum', 'phone venum', 'veedu venum']
     civic_words = ['thanni', 'water', 'salai', 'road', 'light', 'current', 'kuppa', 'hospital', 'school', 'kuzhi', 'leak', 'blocked']
 
     if any(w in t for w in fake_words) and not any(w in t for w in civic_words):
