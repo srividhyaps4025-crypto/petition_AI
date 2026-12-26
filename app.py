@@ -344,7 +344,11 @@ def home():
                 save_to_csv({'id': pet_id, 'text': text, 'category': result[0], 'priority': result[1], 'status': 'Pending ⏳', 'phone': phone})
                 if phone:
                  sms_text = "Unga Petition " + pet_id + " received! Category: " + result[0] + ", Dept: " + result[2] + ". Track pannunga!"
-                send_sms(phone, sms_text)
+                sms_msg = sms_text
+                try:
+                    send_sms(phone, sms_text)
+                except:
+                    pass
                 sms_msg = sms_text
             else:
                 sms_msg = "Phone number kudutha SMS varum!"
